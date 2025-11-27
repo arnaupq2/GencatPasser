@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ByPasserGenCat — by arnaupq</title>
+
+  <style>
+    :root {
+      --bg: #f4f7ff;
+      --card: rgba(255,255,255,0.55);
+      --text: #0f172a;
+      --card-shadow: rgba(0,0,0,0.12);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0f19;
+      --card: rgba(30,30,40,0.55);
+      --text: #e2e8f0;
+      --card-shadow: rgba(0,0,0,0.5);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto;
+      background: var(--bg);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.3s;
+      color: var(--text);
+    }
+
+    .card {
+      width: 90%;
+      max-width: 650px;
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      background: var(--card);
+      box-shadow: 0 12px 40px var(--card-shadow);
+      animation: fade 0.5s ease-out;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { text-align: center; margin-top: 0; }
+    .subtitle { text-align: center; margin-top: -10px; font-size: 14px; opacity: 0.8; }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      background: #2563eb;
+      color: white;
+      width: 100%;
+      transition: 0.2s;
+      margin-top: 12px;
+    }
+    button:hover { background: #1d4ed8; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      margin-top: 8px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #dbeafe;
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 20px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+
+    .tip { font-size: 14px; margin-top: 12px; opacity: 0.8; }
+
+    /* Zona de drag & drop */
+    .dropzone {
+      border: 2px dashed #64748b;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 15px;
+      transition: 0.2s;
+    }
+    .dropzone.dragover {
+      background: rgba(100, 116, 139, 0.15);
+      border-color: #2563eb;
+    }
+
+    .small-btn {
+      background: #475569;
+      margin-top: 8px;
+    }
+    .small-btn:hover {
+      background: #334155;
+    }
+
+    .theme-toggle {
+      background: #0ea5a0;
+    }
+    .theme-toggle:hover {
+      background: #0b8f8a;
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+  <div class="card">
+    <h1>ByPasserGenCat</h1>
+    <p class="subtitle">by arnaupq</p>
+
+    <label>Ruta del programa (.exe):</label>
+    <input id="ruta" placeholder="Ex: C:\\Program Files\\App\\programa.exe" />
+
+    <div class="dropzone" id="dropzone">
+      Arrossega un arxiu aquí per obtenir-ne la ruta
+    </div>
+
+    <button onclick="generate()">Generar comanda</button>
+    <button class="small-btn" onclick="copyCmd()">Copiar comanda</button>
+    <button class="small-btn" onclick="downloadBAT()">Descarregar .bat</button>
+    <button class="theme-toggle" onclick="toggleTheme()">Canviar mode (Clar/Fosc)</button>
+
+    <pre id="resultado">set __COMPAT_LAYER=RUNASINVOKER && ""</pre>
+
+    <p class="tip">
+      💡 <strong>Windows 11:</strong> botó dret sobre l'arxiu → <b>Copiar com a ruta</b>.<br>
+      💡 <strong>macOS:</strong> selecciona l'arxiu → <b>⌘ + Option + C</b>.
+    </p>
+  </div>
+
+  <script>
+    function generate() {
+      const ruta = document.getElementById("ruta").value.trim();
+      const sortida = document.getElementById("resultado");
+      sortida.textContent = `set __COMPAT_LAYER=RUNASINVOKER && "${ruta}"`;
+    }
+
+    function copyCmd() {
+      const text = document.getElementById("resultado").textContent;
+      navigator.clipboard.writeText(text);
+      alert("Comanda copiada!");
+    }
+
+    function downloadBAT() {
+      const text = document.getElementById("resultado").textContent;
+      const blob = new Blob([text], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bypasser.bat";
+      a.click();
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      body.dataset.theme = body.dataset.theme === "light" ? "dark" : "light";
+    }
+
+    // Drag & Drop
+    const dropzone = document.getElementById("dropzone");
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const path = file.path || file.webkitRelativePath || file.name;
+        document.getElementById("ruta").value = path;
+        generate();
+      }
+    });
+  </script>
+</body>
+</html>
